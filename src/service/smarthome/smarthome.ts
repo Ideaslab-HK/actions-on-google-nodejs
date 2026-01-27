@@ -348,14 +348,19 @@ const makeApiCall = (
 
         res.on('end', () => {
           const apiResponse: string = Buffer.concat(buffers).toString(encoding);
-          const apiResponseJson = JSON.parse(JSON.stringify(apiResponse));
-          if (apiResponseJson.error && apiResponseJson.error.code >= 400) {
-            // While the response ended, it contains an error.
-            // In this case, this should reject the Promise.
+          try {
+            const apiResponseJson = JSON.parse(apiResponse);
+            if (apiResponseJson.error && apiResponseJson.error.code >= 400) {
+              // While the response ended, it contains an error.
+              // In this case, this should reject the Promise.
+              reject(apiResponse);
+              return;
+            }
+            resolve(apiResponse);
+          } catch (e) {
             reject(apiResponse);
             return;
           }
-          resolve(apiResponse);
         });
       });
 
